@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flooring Area Calculator</title>
+  <style>
+    :root {
+      --bg: #fbfaf7;
+      --panel: #ffffff;
+      --ink: #2f2a24;
+      --muted: #756d63;
+      --line: #e8dfd4;
+      --wood: #b9895d;
+      --wood-dark: #7d5838;
+      --sage: #69796d;
+      --sage-dark: #425349;
+      --danger: #b5483d;
+      --shadow: 0 18px 48px rgba(79, 58, 38, 0.12);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, "Microsoft YaHei", "PingFang SC", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(185, 137, 93, 0.11), transparent 34%),
+        linear-gradient(315deg, rgba(105, 121, 109, 0.10), transparent 38%),
+        var(--bg);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .page {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      padding: 24px 16px 36px;
+    }
+
+    .hero {
+      display: grid;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .brand-mark {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.22) 1px, transparent 1px) 0 0 / 14px 100%,
+        linear-gradient(135deg, #d9b487, var(--wood));
+      box-shadow: 0 12px 24px rgba(125, 88, 56, 0.22);
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 8vw, 4.5rem);
+      line-height: 0.96;
+      max-width: 820px;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      max-width: 720px;
+      color: var(--muted);
+      font-size: 1.02rem;
+      line-height: 1.65;
+    }
+
+    .app-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(232, 223, 212, 0.92);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .calculator {
+      padding: 18px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .section-title h2,
+    .results-head h2 {
+      font-size: 1.18rem;
+      letter-spacing: 0;
+    }
+
+    .tag {
+      flex: 0 0 auto;
+      border-radius: 999px;
+      padding: 7px 10px;
+      background: #f4ece1;
+      color: var(--wood-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #51493f;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      padding: 12px 13px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--wood);
+      box-shadow: 0 0 0 4px rgba(185, 137, 93, 0.16);
+    }
+
+    .row {
+      display: grid;
+      gap: 14px;
+    }
+
+    .button-row {
+      display: grid;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      min-height: 48px;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-weight: 800;
+      color: #fff;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--wood-dark);
+      box-shadow: 0 12px 22px rgba(125, 88, 56, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: #67482d;
+    }
+
+    .btn-secondary {
+      background: var(--sage);
+      box-shadow: 0 12px 22px rgba(66, 83, 73, 0.18);
+    }
+
+    .btn-secondary:hover {
+      background: var(--sage-dark);
+    }
+
+    .btn-light {
+      color: var(--ink);
+      background: #efe6dc;
+    }
+
+    .btn-light:hover {
+      background: #e5d6c8;
+    }
+
+    .btn-danger {
+      background: #fff;
+      color: var(--danger);
+      border: 1px solid rgba(181, 72, 61, 0.28);
+    }
+
+    .error {
+      min-height: 22px;
+      color: var(--danger);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .results {
+      overflow: hidden;
+    }
+
+    .results-head {
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      gap: 14px;
+    }
+
+    .total-box {
+      border-radius: 16px;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.18) 1px, transparent 1px) 0 0 / 16px 100%,
+        linear-gradient(135deg, var(--wood), var(--wood-dark));
+      color: #fff;
+      padding: 18px;
+    }
+
+    .total-box span {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 800;
+      opacity: 0.9;
+      margin-bottom: 6px;
+    }
+
+    .total-box strong {
+      display: block;
+      font-size: clamp(2rem, 12vw, 3.4rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .area-list {
+      display: grid;
+      gap: 12px;
+      padding: 18px;
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      border: 1px dashed var(--line);
+      border-radius: 16px;
+      padding: 28px 16px;
+      line-height: 1.6;
+      background: #fffaf4;
+    }
+
+    .area-item {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 15px;
+      background: #fff;
+    }
+
+    .area-item h3 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+
+    .detail-grid {
+      display: grid;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.93rem;
+      line-height: 1.45;
+    }
+
+    .detail-grid strong {
+      color: var(--ink);
+    }
+
+    .area-result {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      color: var(--wood-dark);
+      font-size: 1.15rem;
+      font-weight: 900;
+    }
+
+    .action-panel {
+      display: grid;
+      gap: 10px;
+      padding: 18px;
+      border-top: 1px solid var(--line);
+      background: #fffaf4;
+    }
+
+    .toast {
+      min-height: 20px;
+      color: var(--sage-dark);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    @media (min-width: 640px) {
+      .page {
+        padding: 34px 24px 48px;
+      }
+
+      .row {
+        grid-template-columns: 1fr 1fr 150px;
+      }
+
+      .button-row,
+      .action-panel {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .btn-primary {
+        grid-column: span 2;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .page {
+        padding-top: 48px;
+      }
+
+      .hero {
+        grid-template-columns: 76px 1fr;
+        align-items: center;
+        margin-bottom: 30px;
+      }
+
+      .brand-mark {
+        width: 68px;
+        height: 68px;
+      }
+
+      .hero-copy {
+        display: grid;
+        gap: 12px;
+      }
+
+      .app-grid {
+        grid-template-columns: minmax(360px, 0.86fr) minmax(0, 1.14fr);
+        align-items: start;
+      }
+
+      .calculator,
+      .results-head,
+      .area-list,
+      .action-panel {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <h1>Flooring Area Calculator</h1>
+        <p>Enter room size in mm, cm, inch, feet, or meter. The calculator converts each space to feet and totals the flooring area in sqft. 输入空间尺寸，快速计算地板面积。</p>
+      </div>
+    </header>
+
+    <section class="app-grid" aria-label="Flooring area calculator">
+      <div class="card calculator">
+        <div class="section-title">
+          <h2>Room Details / 空间资料</h2>
+          <span class="tag">sqft</span>
+        </div>
+
+        <form id="areaForm" novalidate>
+          <div class="field">
+            <label for="areaName">Area Name / 空间名称</label>
+            <input id="areaName" type="text" placeholder="Living Room 客厅">
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="length">Length / 长度</label>
+              <input id="length" type="number" min="0" step="any" inputmode="decimal" placeholder="3000">
+            </div>
+
+            <div class="field">
+              <label for="width">Width / 宽度</label>
+              <input id="width" type="number" min="0" step="any" inputmode="decimal" placeholder="4000">
+            </div>
+
+            <div class="field">
+              <label for="unit">Unit / 单位</label>
+              <select id="unit">
+                <option value="mm">mm</option>
+                <option value="cm">cm</option>
+                <option value="inch">inch</option>
+                <option value="feet">feet</option>
+                <option value="meter">meter</option>
+              </select>
+            </div>
+          </div>
+
+          <p id="errorMessage" class="error" role="alert"></p>
+
+          <div class="button-row">
+            <button class="btn btn-primary" type="submit">Calculate Area / 计算面积</button>
+            <button class="btn btn-secondary" type="button" id="addAnotherBtn">Add Another Area / 添加另一个空间</button>
+            <button class="btn btn-danger" type="button" id="clearBtn">Clear All / 清除全部</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card results">
+        <div class="results-head">
+          <h2>Result / 计算结果</h2>
+          <div class="total-box">
+            <span>Total Area / 总面积</span>
+            <strong id="totalArea">0.00 sqft</strong>
+          </div>
+        </div>
+
+        <div class="area-list" id="areaList">
+          <div class="empty">No area added yet.<br>还没有添加空间。</div>
+        </div>
+
+        <div class="action-panel">
+          <button class="btn btn-light" type="button" id="copyBtn">Copy Result / 复制结果</button>
+          <button class="btn btn-secondary" type="button" id="whatsappBtn">Send to WhatsApp / 发送到 WhatsApp</button>
+          <p class="toast" id="toast" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const WHATSAPP_NUMBER = "601126890537";
+
+    const conversionRates = {
+      mm: 0.00328084,
+      cm: 0.0328084,
+      inch: 0.0833333,
+      feet: 1,
+      meter: 3.28084
+    };
+
+    const state = {
+      areas: JSON.parse(localStorage.getItem("flooringAreas") || "[]")
+    };
+
+    const form = document.getElementById("areaForm");
+    const nameInput = document.getElementById("areaName");
+    const lengthInput = document.getElementById("length");
+    const widthInput = document.getElementById("width");
+    const unitInput = document.getElementById("unit");
+    const errorMessage = document.getElementById("errorMessage");
+    const areaList = document.getElementById("areaList");
+    const totalArea = document.getElementById("totalArea");
+    const addAnotherBtn = document.getElementById("addAnotherBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const whatsappBtn = document.getElementById("whatsappBtn");
+    const toast = document.getElementById("toast");
+
+    function toFeet(value, unit) {
+      return value * conversionRates[unit];
+    }
+
+    function round2(value) {
+      return Number(value).toFixed(2);
+    }
+
+    function saveAreas() {
+      localStorage.setItem("flooringAreas", JSON.stringify(state.areas));
+    }
+
+    function clearForm() {
+      form.reset();
+      unitInput.value = "mm";
+      nameInput.focus();
+    }
+
+    function showMessage(element, message) {
+      element.textContent = message;
+      window.clearTimeout(element.timer);
+      element.timer = window.setTimeout(() => {
+        element.textContent = "";
+      }, 2600);
+    }
+
+    function addArea() {
+      const length = Number(lengthInput.value);
+      const width = Number(widthInput.value);
+      const unit = unitInput.value;
+
+      if (!Number.isFinite(length) || !Number.isFinite(width) || length <= 0 || width <= 0) {
+        errorMessage.textContent = "Please enter length and width greater than 0. 请输入大过 0 的长度和宽度。";
+        return false;
+      }
+
+      const lengthFt = toFeet(length, unit);
+      const widthFt = toFeet(width, unit);
+      const areaSqft = lengthFt * widthFt;
+      const areaName = nameInput.value.trim() || `Area ${state.areas.length + 1}`;
+
+      state.areas.push({
+        name: areaName,
+        length,
+        width,
+        unit,
+        lengthFt,
+        widthFt,
+        areaSqft
+      });
+
+      errorMessage.textContent = "";
+      saveAreas();
+      render();
+      return true;
+    }
+
+    function render() {
+      if (state.areas.length === 0) {
+        areaList.innerHTML = '<div class="empty">No area added yet.<br>还没有添加空间。</div>';
+      } else {
+        areaList.innerHTML = state.areas.map((area, index) => `
+          <article class="area-item">
+            <h3>Area ${index + 1}: ${escapeHtml(area.name)}</h3>
+            <div class="detail-grid">
+              <div><strong>Dimension / 尺寸:</strong> ${formatOriginal(area.length)} ${area.unit} × ${formatOriginal(area.width)} ${area.unit}</div>
+              <div><strong>Converted / 换算:</strong> ${round2(area.lengthFt)} ft × ${round2(area.widthFt)} ft</div>
+            </div>
+            <div class="area-result">Area / 面积: ${round2(area.areaSqft)} sqft</div>
+          </article>
+        `).join("");
+      }
+
+      const total = state.areas.reduce((sum, area) => sum + area.areaSqft, 0);
+      totalArea.textContent = `${round2(total)} sqft`;
+    }
+
+    function formatOriginal(value) {
+      return Number.isInteger(value) ? String(value) : String(value).replace(/\.?0+$/, "");
+    }
+
+    function escapeHtml(value) {
+      return value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function buildResultText() {
+      const lines = [
+        "Hi, I want to calculate flooring quantity based on this area. Please help me quote.",
+        ""
+      ];
+
+      state.areas.forEach((area, index) => {
+        lines.push(`Area ${index + 1}: ${area.name}`);
+        lines.push(`Dimension: ${formatOriginal(area.length)} ${area.unit} × ${formatOriginal(area.width)} ${area.unit}`);
+        lines.push(`Converted: ${round2(area.lengthFt)} ft × ${round2(area.widthFt)} ft`);
+        lines.push(`Area: ${round2(area.areaSqft)} sqft`);
+        lines.push("");
+      });
+
+      const total = state.areas.reduce((sum, area) => sum + area.areaSqft, 0);
+      lines.push(`Total Area: ${round2(total)} sqft`);
+      return lines.join("\n");
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (addArea()) {
+        showMessage(toast, "Area calculated. 面积已计算。");
+      }
+    });
+
+    addAnotherBtn.addEventListener("click", () => {
+      if (addArea()) {
+        clearForm();
+        showMessage(toast, "Added. You can enter another space. 已添加，可输入另一个空间。");
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      state.areas = [];
+      saveAreas();
+      clearForm();
+      render();
+      showMessage(toast, "All results cleared. 已清除全部。");
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      if (state.areas.length === 0) {
+        showMessage(toast, "Please add an area first. 请先添加空间。");
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(buildResultText());
+        showMessage(toast, "Result copied. 结果已复制。");
+      } catch (error) {
+        showMessage(toast, "Copy failed. Please try again. 复制失败，请再试。");
+      }
+    });
+
+    whatsappBtn.addEventListener("click", () => {
+      if (state.areas.length === 0) {
+        showMessage(toast, "Please add an area first. 请先添加空间。");
+        return;
+      }
+
+      const message = encodeURIComponent(buildResultText());
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, "_blank");
+    });
+
+    render();
+  </script>
+</body>
+</html>
